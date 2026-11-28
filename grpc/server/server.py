@@ -1,0 +1,24 @@
+from concurrent import futures
+import grpc 
+import calculator_pb2, calculator_pb2_grpc
+
+import logging
+
+logger = logging.getLogger(__name__)
+
+class Calculator(calculator_pb2_grpc.CalculatorServicer):
+    def Add(self, request, context):
+        result = request.a + request.b
+        return calculator_pb2.AddResponse(result=result)
+
+    def Subtract(self, request, context):
+        result = request.a - request.b
+        return calculator_pb2.SubtractResponse(result=result)
+
+server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))
+calculator_pb2_grpc.add_CalculatorServicer_to_server(Calculator(), server)
+server.add_insecure_port('[::]:50051')
+logger.info("Starting gRPC server on port 50051...")
+server.start()
+logger.info("gRPC server started. Listening for requests...")
+server.wait_for_termination()

@@ -9,11 +9,11 @@ logger = logging.getLogger(__name__)
 class Calculator(calculator_pb2_grpc.CalculatorServicer):
     def Add(self, request, context):
         result = request.a + request.b
-        return calculator_pb2.AddResponse(result=result)
+        return calculator_pb2.MathResponse(result=result)
 
     def Subtract(self, request, context):
         result = request.a - request.b
-        return calculator_pb2.SubtractResponse(result=result)
+        return calculator_pb2.MathResponse(result=result)
 
 server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))
 calculator_pb2_grpc.add_CalculatorServicer_to_server(Calculator(), server)

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package calculator;
+
+service Calculator {
+  rpc Add (MathRequest) returns (MathResponse);
+  rpc Subtract (MathRequest) returns (MathResponse);
+}
+
+message MathRequest {
+  double a = 1;
+  double b = 2;
+}
+
+message MathResponse {
+  double result = 1;
+}

@@ -1,0 +1,13 @@
+services:
+  server:
+    build: ./server
+    ports:
+      - "8000:8000"
+
+  client:
+    build: ./client
+    environment:
+      REST_SERVER: http://server:8000
+    depends_on:
+      - server
+    profiles: ["cli"] # "docker compose up" sobe só o server

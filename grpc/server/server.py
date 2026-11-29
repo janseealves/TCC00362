@@ -5,14 +5,18 @@ import calculator_pb2, calculator_pb2_grpc
 import logging
 
 logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 class Calculator(calculator_pb2_grpc.CalculatorServicer):
     def Add(self, request, context):
+        logger.info(f"[Server] - Recebendo solicitação de adição: {request.a} + {request.b}")
         result = request.a + request.b
         return calculator_pb2.MathResponse(result=result)
 
     def Subtract(self, request, context):
+        logger.info(f"[Server] - Recebendo solicitação de subtração: {request.a} - {request.b}")
         result = request.a - request.b
+        logger.info(f"[Server] - Resultado da subtração: {result}")
         return calculator_pb2.MathResponse(result=result)
 
 server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))

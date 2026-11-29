@@ -3,8 +3,18 @@ syntax = "proto3";
 package calculator;
 
 service Calculator {
+  // Unária: 1 requisição -> 1 resposta
   rpc Add (MathRequest) returns (MathResponse);
   rpc Subtract (MathRequest) returns (MathResponse);
+
+  // Server streaming: 1 requisição -> N respostas
+  rpc Fibonacci (FibonacciRequest) returns (stream Number);
+
+  // Client streaming: N requisições -> 1 resposta
+  rpc Sum (stream Number) returns (MathResponse);
+
+  // Bidirecional: N requisições <-> N respostas
+  rpc RunningAverage (stream Number) returns (stream MathResponse);
 }
 
 message MathRequest {
@@ -14,4 +24,12 @@ message MathRequest {
 
 message MathResponse {
   double result = 1;
+}
+
+message Number {
+  double value = 1;
+}
+
+message FibonacciRequest {
+  int32 n = 1;
 }

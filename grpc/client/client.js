@@ -4,7 +4,8 @@ const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 
 // Carrega o contrato em tempo de execução (no Node não é preciso gerar código)
-const def = protoLoader.loadSync(path.join(__dirname, "..", "calculator.proto"));
+// defaults: true -> campos com valor padrão (ex.: result = 0) viram 0 em vez de undefined
+const def = protoLoader.loadSync(path.join(__dirname, "..", "calculator.proto"), { defaults: true });
 const { calculator } = grpc.loadPackageDefinition(def);
 
 const address = process.env.GRPC_SERVER || "localhost:50051";
@@ -31,7 +32,8 @@ rl.on("line", (line) => {
   console.log(`[Client] - Enviando ${method}(${a}, ${b})`);
   client[method]({ a: Number(a), b: Number(b) }, (err, res) => {
     if (err) console.log(`[Client] - Erro: ${err.details}`);
-    else console.log(`[Client] - Resultado: ${res.result}`);
+    else console.log(`\n[Client] - Resultado de ${method}(${a}, ${b}): ${res.result}`);
     if (!rl.closed) rl.prompt(); // a resposta pode chegar depois do Ctrl+D
   });
+  rl.prompt(); // não espera a resposta: o client fica livre para a próxima operação
 });

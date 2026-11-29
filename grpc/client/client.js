@@ -21,7 +21,6 @@ console.log("  fibonacci 6              server streaming");
 console.log("  sum 1 2 3 4              client streaming");
 console.log("  runningaverage 10 20 30  bidirecional");
 
-// Envia os números um a um, com 0,5s entre eles, e encerra o envio (usado por sum e runningaverage)
 async function enviarAosPoucos(call, numeros) {
   for (const n of numeros) {
     console.log(`[Client] - Enviando número: ${n}`);
@@ -31,9 +30,7 @@ async function enviarAosPoucos(call, numeros) {
   call.end();
 }
 
-// Cada chamada de stream recebe os argumentos do comando e um "terminou" para reexibir o prompt
 const streams = {
-  // Server streaming: 1 requisição, vários dados chegando do servidor
   fibonacci: (args, terminou) => {
     const call = client.Fibonacci({ n: args[0] });
     call.on("data", (num) => console.log(`[Client] - Termo recebido: ${num.value}`));
@@ -41,7 +38,6 @@ const streams = {
     call.on("error", (err) => { console.log(`[Client] - Erro: ${err.details}`); terminou(); });
   },
 
-  // Client streaming: vários números enviados, uma única resposta no final
   sum: (args, terminou) => {
     const call = client.Sum((err, res) => {
       if (err) console.log(`[Client] - Erro: ${err.details}`);
@@ -51,7 +47,6 @@ const streams = {
     enviarAosPoucos(call, args);
   },
 
-  // Bidirecional: envia números e recebe as médias parciais ao mesmo tempo
   runningaverage: (args, terminou) => {
     const call = client.RunningAverage();
     call.on("data", (res) => console.log(`[Client] - Média parcial: ${res.result}`));
@@ -73,10 +68,9 @@ rl.on("line", (line) => {
 
   if (streams[comando] && argsValidos) {
     streams[comando](args, terminou);
-    return; // o prompt volta quando o stream terminar
+    return;
   }
 
-  // Unária: 1 requisição, 1 resposta
   const method = methods.find((m) => m.toLowerCase() === comando);
   if (method && !streams[comando] && args.length === 2 && argsValidos) {
     const [a, b] = args;

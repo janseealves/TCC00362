@@ -1,10 +1,10 @@
 services:
   rabbitmq:
-    image: rabbitmq:3.13-management # 3.13: filas transientes ainda são permitidas (no 4.x são depreciadas)
-    hostname: rabbitmq # fixo: o RabbitMQ guarda os dados em uma pasta com o nome do host
+    image: rabbitmq:3.13-management # 3.13: filas transientes ainda existem (depreciadas no 4.x)
+    hostname: rabbitmq # fixo: os dados sobrevivem ao restart do container
     ports:
-      - "5672:5672"   # protocolo AMQP (produtores e consumidores)
-      - "15672:15672" # painel de administração
+      - "5672:5672"
+      - "15672:15672"
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 5s

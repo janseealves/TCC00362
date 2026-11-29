@@ -1,6 +1,3 @@
-# Roteamento: o consumidor cria uma fila exclusiva (nome automático, some ao desconectar)
-# e faz o "bind" dela na exchange; só recebe o que casar com o bind.
-# Rodar: python consumer.py direct error warning | fanout | topic "pedido.*.criado" | headers formato=pdf [--any]
 import os, sys
 import pika
 
@@ -14,15 +11,15 @@ EXCHANGES = {"direct": "logs_direct", "fanout": "avisos_fanout", "topic": "pedid
 exchange = EXCHANGES[tipo]
 canal.exchange_declare(exchange=exchange, exchange_type=tipo)
 
-fila = canal.queue_declare(queue="", exclusive=True).method.queue  # nome gerado pelo broker
+fila = canal.queue_declare(queue="", exclusive=True).method.queue
 
 if tipo == "direct" or tipo == "topic":
-    for chave in args:  # direct: chave exata; topic: padrão (* = 1 palavra, # = 0 ou mais)
+    for chave in args:
         canal.queue_bind(queue=fila, exchange=exchange, routing_key=chave)
 elif tipo == "fanout":
-    canal.queue_bind(queue=fila, exchange=exchange)  # sem chave: recebe tudo
+    canal.queue_bind(queue=fila, exchange=exchange)
 elif tipo == "headers":
-    x_match = "any" if "--any" in args else "all"  # all: todos os pares devem casar; any: basta um
+    x_match = "any" if "--any" in args else "all"
     pares = dict(a.split("=") for a in args if a != "--any")
     canal.queue_bind(queue=fila, exchange=exchange, arguments={"x-match": x_match, **pares})
 

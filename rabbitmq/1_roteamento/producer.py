@@ -1,13 +1,8 @@
-# Roteamento: o produtor publica numa EXCHANGE, que decide para quais filas a mensagem vai.
-# Tipos: direct (chave exata), fanout (todas as filas), topic (padrão com * e #), headers (cabeçalhos).
-# (Publicar com exchange="" usa o "default exchange": roteia direto para a fila com nome = routing_key.)
-# Rodar: python producer.py direct|fanout|topic|headers
 import os, sys
 import pika
 
 tipo = sys.argv[1]
 
-# Para cada tipo: nome da exchange e lista de (routing_key, headers, corpo)
 EXEMPLOS = {
     "direct": ("logs_direct", [
         ("info", None, "servidor iniciado"),

@@ -1,6 +1,3 @@
-// Interoperabilidade: consumidor em Node (amqplib) recebendo de um produtor Python.
-// Usa a exchange direct "logs_direct" do exemplo de roteamento, via protocolo AMQP.
-// Rodar: node consumer.js error   (e em outro terminal: python ../1_roteamento/producer.py direct)
 const amqp = require("amqplib");
 
 const chaves = process.argv.slice(2);
@@ -10,8 +7,8 @@ async function main() {
   const conexao = await amqp.connect(`amqp://${host}`);
   const canal = await conexao.createChannel();
 
-  await canal.assertExchange("logs_direct", "direct", { durable: false }); // mesmo valor do Python
-  const { queue } = await canal.assertQueue("", { exclusive: true }); // fila exclusiva, nome automático
+  await canal.assertExchange("logs_direct", "direct", { durable: false }); // igual à declaração do Python
+  const { queue } = await canal.assertQueue("", { exclusive: true });
   for (const chave of chaves) {
     await canal.bindQueue(queue, "logs_direct", chave);
   }

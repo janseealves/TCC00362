@@ -1,8 +1,3 @@
-# Balanceamento: o RabbitMQ distribui as mensagens em round-robin entre os CONSUMIDORES da fila.
-# Round-robin ponderado: PESO = nº de consumidores que este worker registra na mesma fila,
-# então um worker com peso 3 recebe ~3x mais tarefas. Sem basic_qos (prefetch ilimitado),
-# o despacho é round-robin puro; por isso os workers devem ser iniciados ANTES do producer.
-# Rodar: python worker.py NOME [PESO=1]
 import os, sys, time
 import pika
 
@@ -19,10 +14,11 @@ def ao_receber(canal, metodo, props, corpo):
     global total
     total += 1
     print(f"[Worker {nome}] - {corpo.decode()} (total: {total})")
-    time.sleep(0.3)  # simula o trabalho
+    time.sleep(0.3)
     canal.basic_ack(delivery_tag=metodo.delivery_tag)
 
 
+# peso = nº de consumidores na fila; sem prefetch o round-robin é puro
 for _ in range(peso):
     canal.basic_consume(queue="tarefas", on_message_callback=ao_receber)
 

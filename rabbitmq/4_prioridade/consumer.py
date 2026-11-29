@@ -1,7 +1,4 @@
-# Prioridade: o consumidor deve iniciar DEPOIS do producer; senão as mensagens são entregues
-# assim que chegam, sem acúmulo na fila para o broker reordenar. Prefetch 1 + ack manual
-# fazem o broker escolher a próxima mensagem de maior prioridade a cada ack.
-# Rodar: python consumer.py
+# precisa ser iniciado depois do producer
 import os
 import pika
 

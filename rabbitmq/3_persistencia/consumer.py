@@ -1,8 +1,3 @@
-# Confirmação de recebimento: com ack manual, o broker só apaga a mensagem após o ack;
-# se o consumidor morrer antes, ela volta para a fila. Com --auto-ack ela é apagada ao ser entregue.
-# Obs.: com auto_ack o prefetch não limita nada, o broker entrega tudo de uma vez (e isso é o que
-# faz as mensagens se perderem no Ctrl+C). Demo: dê Ctrl+C no meio e veja a fila com list_queues.
-# Rodar: python consumer.py fila_duravel [--auto-ack]
 import os, sys, time
 import pika
 
@@ -12,7 +7,8 @@ auto_ack = "--auto-ack" in sys.argv
 conexao = pika.BlockingConnection(pika.ConnectionParameters(os.getenv("RABBIT_HOST", "localhost")))
 canal = conexao.channel()
 canal.queue_declare(queue=fila, durable=(fila == "fila_duravel"))
-canal.basic_qos(prefetch_count=1)  # uma mensagem por vez (só vale com ack manual)
+# com auto_ack o prefetch não limita a entrega (por isso as mensagens se perdem)
+canal.basic_qos(prefetch_count=1)
 
 
 def ao_receber(canal, metodo, props, corpo):

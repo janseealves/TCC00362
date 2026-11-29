@@ -1,0 +1,5 @@
+**/.venv
+**/node_modules
+**/__pycache__
+server/calculator_pb2*.py
+server/calculator_pb2*.pyi

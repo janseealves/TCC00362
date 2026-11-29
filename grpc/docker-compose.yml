@@ -1,0 +1,19 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "50051:50051"
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    environment:
+      GRPC_SERVER: server:50051
+    depends_on:
+      - server
+    stdin_open: true
+    tty: true
+    profiles: ["cli"] # "docker compose up" sobe só o server

@@ -44,19 +44,56 @@ class CalculatorStub:
                 request_serializer=calculator__pb2.MathRequest.SerializeToString,
                 response_deserializer=calculator__pb2.MathResponse.FromString,
                 _registered_method=True)
+        self.Fibonacci = channel.unary_stream(
+                '/calculator.Calculator/Fibonacci',
+                request_serializer=calculator__pb2.FibonacciRequest.SerializeToString,
+                response_deserializer=calculator__pb2.Number.FromString,
+                _registered_method=True)
+        self.Sum = channel.stream_unary(
+                '/calculator.Calculator/Sum',
+                request_serializer=calculator__pb2.Number.SerializeToString,
+                response_deserializer=calculator__pb2.MathResponse.FromString,
+                _registered_method=True)
+        self.RunningAverage = channel.stream_stream(
+                '/calculator.Calculator/RunningAverage',
+                request_serializer=calculator__pb2.Number.SerializeToString,
+                response_deserializer=calculator__pb2.MathResponse.FromString,
+                _registered_method=True)
 
 
 class CalculatorServicer:
     """Missing associated documentation comment in .proto file."""
 
     def Add(self, request, context):
-        """Missing associated documentation comment in .proto file."""
+        """Unária: 1 requisição -> 1 resposta
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def Subtract(self, request, context):
         """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Fibonacci(self, request, context):
+        """Server streaming: 1 requisição -> N respostas
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Sum(self, request_iterator, context):
+        """Client streaming: N requisições -> 1 resposta
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RunningAverage(self, request_iterator, context):
+        """Bidirecional: N requisições <-> N respostas
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -72,6 +109,21 @@ def add_CalculatorServicer_to_server(servicer, server):
             'Subtract': grpc.unary_unary_rpc_method_handler(
                     servicer.Subtract,
                     request_deserializer=calculator__pb2.MathRequest.FromString,
+                    response_serializer=calculator__pb2.MathResponse.SerializeToString,
+            ),
+            'Fibonacci': grpc.unary_stream_rpc_method_handler(
+                    servicer.Fibonacci,
+                    request_deserializer=calculator__pb2.FibonacciRequest.FromString,
+                    response_serializer=calculator__pb2.Number.SerializeToString,
+            ),
+            'Sum': grpc.stream_unary_rpc_method_handler(
+                    servicer.Sum,
+                    request_deserializer=calculator__pb2.Number.FromString,
+                    response_serializer=calculator__pb2.MathResponse.SerializeToString,
+            ),
+            'RunningAverage': grpc.stream_stream_rpc_method_handler(
+                    servicer.RunningAverage,
+                    request_deserializer=calculator__pb2.Number.FromString,
                     response_serializer=calculator__pb2.MathResponse.SerializeToString,
             ),
     }
@@ -128,6 +180,87 @@ class Calculator:
             target,
             '/calculator.Calculator/Subtract',
             calculator__pb2.MathRequest.SerializeToString,
+            calculator__pb2.MathResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Fibonacci(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_stream(
+            request,
+            target,
+            '/calculator.Calculator/Fibonacci',
+            calculator__pb2.FibonacciRequest.SerializeToString,
+            calculator__pb2.Number.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Sum(request_iterator,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.stream_unary(
+            request_iterator,
+            target,
+            '/calculator.Calculator/Sum',
+            calculator__pb2.Number.SerializeToString,
+            calculator__pb2.MathResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RunningAverage(request_iterator,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.stream_stream(
+            request_iterator,
+            target,
+            '/calculator.Calculator/RunningAverage',
+            calculator__pb2.Number.SerializeToString,
             calculator__pb2.MathResponse.FromString,
             options,
             channel_credentials,

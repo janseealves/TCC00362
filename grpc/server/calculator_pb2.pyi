@@ -17,3 +17,15 @@ class MathResponse(_message.Message):
     RESULT_FIELD_NUMBER: _ClassVar[int]
     result: float
     def __init__(self, result: _Optional[float] = ...) -> None: ...
+
+class Number(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: float
+    def __init__(self, value: _Optional[float] = ...) -> None: ...
+
+class FibonacciRequest(_message.Message):
+    __slots__ = ("n",)
+    N_FIELD_NUMBER: _ClassVar[int]
+    n: int
+    def __init__(self, n: _Optional[int] = ...) -> None: ...

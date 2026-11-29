@@ -1,9 +1,8 @@
-# Kafka em modo KRaft (sem ZooKeeper): um único broker que também é controller.
 services:
   kafka:
     image: apache/kafka:4.0.0
     ports:
-      - "9092:9092" # listener para os scripts rodando no host
+      - "9092:9092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -24,7 +23,6 @@ services:
       timeout: 10s
       retries: 10
 
-  # Interface web para ver tópicos, partições, offsets e consumer groups
   ui:
     image: kafbat/kafka-ui:v1.4.2
     ports:

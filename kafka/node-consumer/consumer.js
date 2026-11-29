@@ -1,5 +1,3 @@
-// Consumidor Node lendo o que o producer Python gravou (interoperabilidade via Kafka).
-// Rodar: npm install && node consumer.js GRUPO   (Ctrl+C para sair)
 const { Kafka, logLevel } = require("kafkajs");
 
 const grupo = process.argv[2];
@@ -15,7 +13,6 @@ async function main() {
     const parts = e.payload.memberAssignment.pedidos || [];
     console.log(`[Consumer Node ${grupo}] - partições atribuídas: [${parts.sort()}]`);
   });
-  // fromBeginning: grupo novo começa do início do log
   await consumer.subscribe({ topic: "pedidos", fromBeginning: true });
   console.log(`[Consumer Node ${grupo}] - aguardando mensagens...`);
   await consumer.run({
@@ -26,7 +23,7 @@ async function main() {
 }
 
 process.on("SIGINT", async () => {
-  await consumer.disconnect(); // sai do grupo limpo
+  await consumer.disconnect();
   console.log(`[Consumer Node ${grupo}] - encerrado`);
   process.exit(0);
 });

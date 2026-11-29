@@ -1,6 +1,3 @@
-# Consome "pedidos" como membro de um consumer group. Mesmo grupo = divide as partições;
-# grupos diferentes = cada um recebe tudo. O offset fica salvo por grupo.
-# Rodar: python consumer.py GRUPO   (Ctrl+C para sair)
 import os, sys
 from confluent_kafka import Consumer
 
@@ -8,7 +5,7 @@ grupo = sys.argv[1]
 consumer = Consumer({
     "bootstrap.servers": os.getenv("KAFKA_BROKER", "localhost:9092"),
     "group.id": grupo,
-    "auto.offset.reset": "earliest",  # grupo novo começa do início do log
+    "auto.offset.reset": "earliest",
 })
 
 def on_assign(consumer, particoes):
@@ -28,5 +25,5 @@ try:
 except KeyboardInterrupt:
     pass
 finally:
-    consumer.close()  # confirma offsets e sai do grupo
+    consumer.close()
     print(f"[Consumer {grupo}] - encerrado")

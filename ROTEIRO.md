@@ -43,10 +43,10 @@ Quatro vídeos, um por protocolo, **até 5 minutos cada**.
 | Geração automática do código | `grpc/server/Dockerfile:12` |
 | Stub do cliente / do servidor (gerados) | `grpc/server/calculator_pb2_grpc.py:28` / `:64` |
 | Cliente Node lendo o mesmo contrato | `grpc/client/client.js:8-12` |
-| Funções do servidor | `grpc/server/server.py:12` (Add) até `:51` |
-| Servidor com 4 threads | `grpc/server/server.py:53` |
-| Chamada com callback (não trava) | `grpc/client/client.js:84-89` |
-| Streams no cliente | `grpc/client/client.js:28-57` |
+| Funções do servidor | `grpc/server/server.py:12` (Add) até `:48` |
+| Servidor com 4 threads | `grpc/server/server.py:50` |
+| Chamada com callback (não trava) | `grpc/client/client.js:78-83` |
+| Streams no cliente | `grpc/client/client.js:27-52` |
 
 ### Preparação
 
@@ -155,13 +155,13 @@ cd ~/dev/sandbox/TCC00362/grpc && docker compose --profile cli down --remove-orp
 
 | O quê | Onde |
 |---|---|
-| Rotas (recurso + verbo) | `rest/server/server.py:33-68` |
-| Sem estado (comentário) | `rest/server/server.py:1-4` |
-| "Banco" das tarefas | `rest/server/server.py:17` |
-| Status 201 + endereço do novo recurso | `rest/server/server.py:47-52` |
-| Status 404 / 204 | `rest/server/server.py:43` / `:65` |
-| Validação dos dados (422) | `rest/server/server.py:21` |
-| Cliente esperando a resposta | `rest/client/client.js:7-8` |
+| Rotas (recurso + verbo) | `rest/server/server.py:29-64` |
+| Sem estado (só o recurso fica guardado) | `rest/server/server.py:12-13` |
+| "Banco" das tarefas | `rest/server/server.py:13` |
+| Status 201 + endereço do novo recurso | `rest/server/server.py:43-48` |
+| Status 404 / 204 | `rest/server/server.py:39` / `:61` |
+| Validação dos dados (422) | `rest/server/server.py:17` |
+| Cliente esperando a resposta | `rest/client/client.js:5-6` |
 
 ### Preparação
 
@@ -199,17 +199,17 @@ Navegador: `http://localhost:8000/docs`
 > Neste vídeo eu mostro o REST. No gRPC a gente chamava funções. No REST a gente trabalha com recursos: cada coisa do sistema tem um endereço, uma URL, e a gente usa as ações padrão do HTTP para mexer nela. Meu recurso aqui são tarefas, num servidor em Python, e o cliente é em Node.
 
 #### ⏱ 0:25 – 1:05 · As rotas
-**TELA:** `server.py` linhas 33 a 68
+**TELA:** `server.py` linhas 29 a 64
 
 > Olha como o código fica organizado. GET em */tarefas* lista tudo. GET em */tarefas/* com um id busca uma tarefa. POST cria, PUT substitui e DELETE apaga. Sempre os mesmos verbos, para qualquer recurso: isso se chama interface uniforme. E a resposta vem com um código de status que já diz o que aconteceu: 201 é criado, 204 é apagado, 404 é não encontrado.
 
 #### ⏱ 1:05 – 1:25 · Sem estado
-**TELA:** `server.py` linhas 1 a 4 e linha 17
+**TELA:** `server.py` linhas 12 e 13
 
 > Outro ponto: o servidor não guarda sessão do cliente. Cada requisição chega com tudo de que precisa: o endereço, a ação e os dados. Por isso dá para colocar várias cópias do servidor e qualquer uma atende. Este dicionário aqui é só onde as tarefas ficam guardadas; faria o papel de um banco de dados.
 
 #### ⏱ 1:25 – 1:40 · O cliente
-**TELA:** `client.js` linhas 7 e 8
+**TELA:** `client.js` linhas 5 e 6
 
 > No cliente, o *await fetch* faz a requisição e espera a resposta. É comunicação síncrona: pergunta e espera.
 
@@ -261,16 +261,16 @@ Navegador: `http://localhost:8000/docs`
 
 | O quê | Onde |
 |---|---|
-| Conexão e canal com o broker | `rabbitmq/1_roteamento/producer.py:38-39` |
-| Publicar na exchange | `rabbitmq/1_roteamento/producer.py:43` |
-| Regras de cada tipo de exchange | `rabbitmq/1_roteamento/consumer.py:21` (direct/topic), `:23` (fanout), `:27` (headers) |
-| Receber por callback | `rabbitmq/1_roteamento/consumer.py:34` |
-| Peso do worker | `rabbitmq/2_balanceamento/worker.py:26-27` |
-| Fila durável × transiente | `rabbitmq/3_persistencia/producer.py:11-12` |
-| Mensagem persistente × transiente | `rabbitmq/3_persistencia/producer.py:17-20` |
-| Confirmação do broker ao produtor | `rabbitmq/3_persistencia/producer.py:14` |
-| Ack manual do consumidor | `rabbitmq/3_persistencia/consumer.py:21-22` |
-| Prioridade (fila e mensagem) | `rabbitmq/4_prioridade/producer.py:9` e `:15` |
+| Conexão e canal com o broker | `rabbitmq/1_roteamento/producer.py:33-34` |
+| Publicar na exchange | `rabbitmq/1_roteamento/producer.py:38` |
+| Regras de cada tipo de exchange | `rabbitmq/1_roteamento/consumer.py:18` (direct/topic), `:20` (fanout), `:24` (headers) |
+| Receber por callback | `rabbitmq/1_roteamento/consumer.py:31` |
+| Peso do worker | `rabbitmq/2_balanceamento/worker.py:22-23` |
+| Fila durável × transiente | `rabbitmq/3_persistencia/producer.py:8-9` |
+| Mensagem persistente × transiente | `rabbitmq/3_persistencia/producer.py:14-17` |
+| Confirmação do broker ao produtor | `rabbitmq/3_persistencia/producer.py:11` |
+| Ack manual do consumidor | `rabbitmq/3_persistencia/consumer.py:17-18` |
+| Prioridade (fila e mensagem) | `rabbitmq/4_prioridade/producer.py:6` e `:11` |
 | Consumidor em Node | `rabbitmq/5_interoperabilidade/consumer.js` |
 
 ### Preparação
@@ -309,7 +309,7 @@ Painel: `http://localhost:15672` (usuário e senha: guest). Depois de reiniciar 
 > Agora o RabbitMQ, que é mensageria. Até aqui, cliente e servidor precisavam estar ligados ao mesmo tempo. Aqui não: quem envia deixa a mensagem numa fila dentro do RabbitMQ, e quem recebe pega quando puder. Ele usa o protocolo AMQP, que é um padrão aberto, então Python e Node conversam pelo mesmo protocolo.
 
 #### ⏱ 0:25 – 0:50 · A exchange
-**TELA:** `1_roteamento/producer.py` linhas 38 a 43
+**TELA:** `1_roteamento/producer.py` linhas 33 a 38
 
 > Um detalhe importante: o produtor não coloca a mensagem direto na fila. Ele entrega para uma exchange, que funciona como um porteiro: olha a mensagem, consulta as regras e decide em quais filas ela entra. A exchange não guarda nada; quem guarda é a fila. E existem tipos diferentes de exchange.
 
@@ -357,7 +357,7 @@ Painel: `http://localhost:15672` (usuário e senha: guest). Depois de reiniciar 
 - T2: `python 2_balanceamento/worker.py B 3`
 - T3: `python 2_balanceamento/producer.py 12`
 
-**TELA:** `worker.py` linhas 26 e 27
+**TELA:** `worker.py` linhas 22 e 23
 
 > Ponderado: agora o worker B tem peso 3. No código, peso 3 significa que ele se registra três vezes na fila; então, a cada rodada, ele recebe três vezes mais. Resultado: 3 para o A e 9 para o B.
 
@@ -409,13 +409,13 @@ Painel: `http://localhost:15672` (usuário e senha: guest). Depois de reiniciar 
 
 | O quê | Onde |
 |---|---|
-| Criar tópico com 3 partições | `kafka/criar_topico.py:9` |
-| Chave = nome do cliente | `kafka/producer.py:18-22` |
-| Confirmação do broker (partição e offset) | `kafka/producer.py:10-16` |
-| Grupo do consumidor | `kafka/consumer.py:10` |
-| Grupo novo começa do início | `kafka/consumer.py:11` |
-| Partições recebidas pelo consumidor | `kafka/consumer.py:14-17` |
-| Ler sem apagar | `kafka/consumer.py:21` |
+| Criar tópico com 3 partições | `kafka/criar_topico.py:6` |
+| Chave = nome do cliente | `kafka/producer.py:14-18` |
+| Confirmação do broker (partição e offset) | `kafka/producer.py:7-12` |
+| Grupo do consumidor | `kafka/consumer.py:7` |
+| Grupo novo começa do início | `kafka/consumer.py:8` |
+| Partições recebidas pelo consumidor | `kafka/consumer.py:11-14` |
+| Ler sem apagar | `kafka/consumer.py:18` |
 | Consumidor em Node | `kafka/node-consumer/consumer.js` |
 
 ### Preparação
@@ -451,7 +451,7 @@ Interface web: `http://localhost:8080`.
 
 #### ⏱ 0:30 – 1:15 · Tópico, partição e chave
 **FAÇA:** `python criar_topico.py` e `python producer.py`
-**TELA:** `producer.py` linhas 18 a 22
+**TELA:** `producer.py` linhas 14 a 18
 
 > Criei o tópico *pedidos* com três partições: é o registro dividido em três partes, que podem ser lidas em paralelo. O produtor manda nove pedidos, e cada um tem uma chave: o nome do cliente. Olha: todo pedido da Ana cai na partição 0, os da Carla na 1, os da Eva na 2. Mesma chave, mesma partição, sempre. Isso garante a ordem dos pedidos de cada cliente. E cada mensagem ganha um número de posição, o offset.
 

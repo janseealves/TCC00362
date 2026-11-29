@@ -1,7 +1,3 @@
-# API REST de tarefas. Cada recurso tem uma URL (/tarefas/1) e os verbos HTTP
-# dizem a ação (GET, POST, PUT, DELETE).
-# Stateless: o servidor não guarda sessão do cliente; cada requisição é
-# independente e traz tudo o que precisa (URL, verbo, corpo JSON).
 import logging
 
 import uvicorn
@@ -13,12 +9,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(threadName)s] %(m
 
 app = FastAPI(title="API de Tarefas")
 
-# "Banco de dados" em memória: id -> tarefa
+# dicionário em memória faz papel de banco
 tarefas = {}
 proximo_id = 1
 
 
-class TarefaEntrada(BaseModel):  # o Pydantic valida o corpo; se for inválido, responde 422
+class TarefaEntrada(BaseModel):
     titulo: str
     concluida: bool = False
 
@@ -49,7 +45,7 @@ def criar(entrada: TarefaEntrada, response: Response):
     global proximo_id
     tarefa = {"id": proximo_id, **entrada.model_dump()}
     tarefas[proximo_id] = tarefa
-    response.headers["Location"] = f"/tarefas/{proximo_id}"  # onde o novo recurso vive
+    response.headers["Location"] = f"/tarefas/{proximo_id}"
     proximo_id += 1
     return tarefa
 
@@ -71,4 +67,4 @@ def remover(id: int):
 
 if __name__ == "__main__":
     logger.info("[Server] - Iniciando servidor REST na porta 8000...")
-    uvicorn.run(app, host="0.0.0.0", port=8000, access_log=False)  # o log vem do middleware
+    uvicorn.run(app, host="0.0.0.0", port=8000, access_log=False)

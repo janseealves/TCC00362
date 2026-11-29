@@ -10,4 +10,4 @@ services:
       REST_SERVER: http://server:8000
     depends_on:
       - server
-    profiles: ["cli"] # "docker compose up" sobe só o server
+    profiles: ["cli"]

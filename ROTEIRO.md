@@ -30,7 +30,7 @@ Quatro vídeos, um por protocolo, **até 5 minutos cada**.
   - **Contrato único** (o arquivo `.proto`), que gera código para várias linguagens.
   - Mensagens **binárias**, pequenas e rápidas.
   - Várias chamadas na **mesma conexão**.
-  - Permite **fluxo**: várias mensagens seguidas numa mesma chamada.
+  - Permite **streaming**: numa única chamada, um lado manda várias mensagens seguidas. Na demo, a tabuada.
 - **Tipo de comunicação:**
   - **Transiente:** se o servidor cair, a mensagem não fica guardada em lugar nenhum.
   - **Síncrona:** pergunta e espera a resposta. No nosso cliente, a espera é por callback, então o terminal não trava.
@@ -39,14 +39,16 @@ Quatro vídeos, um por protocolo, **até 5 minutos cada**.
 
 | O quê | Onde |
 |---|---|
-| Contrato (funções e mensagens) | `grpc/calculator.proto` |
+| Contrato: as funções / as mensagens | `grpc/calculator.proto:5-9` / `:11-18` |
 | Geração automática do código | `grpc/server/Dockerfile:12` |
-| Stub do cliente / do servidor (gerados) | `grpc/server/calculator_pb2_grpc.py:28` / `:64` |
+| Stub do cliente / do servidor (gerados) | `grpc/server/calculator_pb2_grpc.py:28` / `:54` |
 | Cliente Node lendo o mesmo contrato | `grpc/client/client.js:8-12` |
-| Funções do servidor | `grpc/server/server.py:12` (Add) até `:48` |
-| Servidor com 4 threads | `grpc/server/server.py:50` |
-| Chamada com callback (não trava) | `grpc/client/client.js:78-83` |
-| Streams no cliente | `grpc/client/client.js:27-52` |
+| Add / Subtract no servidor | `grpc/server/server.py:12` / `:17` |
+| Atraso de 5 segundos no Subtract | `grpc/server/server.py:19` |
+| Tabuada em streaming (`yield` envia cada resultado) | `grpc/server/server.py:24-28` |
+| Servidor com 4 threads | `grpc/server/server.py:30` |
+| Cliente recebendo o stream | `grpc/client/client.js:27-38` |
+| Chamada com callback (não espera) | `grpc/client/client.js:47-52` |
 
 ### Preparação
 
@@ -68,68 +70,58 @@ Para desligar tudo no final:
 cd ~/dev/sandbox/TCC00362/grpc && docker compose --profile cli down --remove-orphans
 ```
 
-### Roteiro (4:45)
+### Roteiro (4:20)
 
 #### ⏱ 0:00 – 0:25 · Abertura
 **TELA:** editor com `calculator.proto`
 
 > Neste vídeo eu vou mostrar o gRPC. O gRPC é uma forma de RPC, chamada de procedimento remoto: o cliente chama uma função como se ela estivesse no próprio programa, mas quem executa é outro processo, que pode estar em outra máquina. Aqui o servidor é em Python e o cliente é em Node, e os dois conversam sem problema.
 
-#### ⏱ 0:25 – 1:05 · O contrato
-**TELA:** `calculator.proto`, passando pelas linhas
+#### ⏱ 0:25 – 0:55 · O contrato
+**TELA:** `calculator.proto`
 
-> Tudo começa por este arquivo, o contrato. Ele é escrito numa linguagem neutra, que não é Python nem JavaScript, e descreve quais funções existem e que dados cada uma recebe e devolve. Temos Add e Subtract, que são chamadas simples: uma pergunta, uma resposta. E temos três funções com a palavra *stream*, que trabalham com fluxo de mensagens: no Fibonacci o servidor manda várias respostas; no Sum o cliente manda vários números; e no RunningAverage os dois lados mandam ao mesmo tempo.
+> Tudo começa por este arquivo, o contrato. Ele é escrito numa linguagem neutra, que não é Python nem JavaScript, e descreve as funções e os dados de cada uma. Add e Subtract recebem dois números e devolvem um resultado: uma pergunta, uma resposta. E a Table tem a palavra *stream* na resposta: uma pergunta e várias respostas.
 
-#### ⏱ 1:05 – 1:40 · Os stubs
-**TELA:** `server/Dockerfile` linha 12 → `calculator_pb2_grpc.py` linhas 28 e 64
+#### ⏱ 0:55 – 1:30 · Os stubs
+**TELA:** `server/Dockerfile` linha 12 → `calculator_pb2_grpc.py` linhas 28 e 54
 
 > A partir do contrato, uma ferramenta gera código automaticamente: é esta linha aqui no Dockerfile. Ela cria duas peças: o stub do cliente, aqui, e o stub do servidor, aqui. O stub é o intermediário. No cliente, ele transforma a chamada da função numa mensagem binária e manda pela rede. No servidor, ele faz o caminho inverso: abre a mensagem e chama a função de verdade. É isso que esconde a rede de quem programa.
 
-#### ⏱ 1:40 – 1:55 · Duas linguagens
+#### ⏱ 1:30 – 1:45 · Duas linguagens
 **TELA:** `client/client.js` linhas 8 a 12
 
 > No cliente em Node eu nem preciso gerar código antes: ele lê o mesmo arquivo `.proto` quando o programa começa e monta o stub sozinho. Mesmo contrato, duas linguagens diferentes conversando. Isso é interoperabilidade.
 
-#### ⏱ 1:55 – 2:10 · Subindo
+#### ⏱ 1:45 – 2:00 · Subindo
 **FAÇA:** subir o servidor no terminal 1 e o cliente no terminal 2
 
-> Vou subir o servidor neste terminal e o cliente neste outro. Repare que o cliente já mostra a lista de métodos que ele leu do contrato.
+> Vou subir o servidor neste terminal e o cliente neste outro. Repare que o cliente já mostra os métodos que ele leu do contrato: Add, Subtract e Table.
 
-#### ⏱ 2:10 – 2:30 · Chamada simples
+#### ⏱ 2:00 – 2:20 · Chamada simples
 **FAÇA:** `add 8 3`
 
 > Chamando *add 8 3*. O cliente empacotou os dois números e mandou; o servidor recebeu, olha o log dele aqui, calculou e devolveu 11. Para quem programou o cliente, foi só uma chamada de função.
 
-#### ⏱ 2:30 – 3:00 · Não trava
+#### ⏱ 2:20 – 3:00 · Não trava
 **FAÇA:** `subtract 10 4` e, logo em seguida, `add 1 1`
+**TELA:** depois, `server.py` linha 19 e o log do servidor
 
-> Agora um detalhe importante. O subtract demora cinco segundos, de propósito. Vou chamar o subtract e, logo em seguida, o add. Olha: o add respondeu primeiro. O cliente não ficou travado esperando; a resposta chega depois, por callback. E o servidor atendeu as duas chamadas ao mesmo tempo, cada uma numa thread: dá para ver os nomes diferentes no log.
+> Agora o mais importante. O Subtract demora cinco segundos, de propósito, como se fosse uma operação pesada. Vou chamar o subtract e, logo em seguida, o add. Olha: o add respondeu primeiro, e o subtract chegou cinco segundos depois. O cliente não ficou travado esperando: ele mandou a chamada e seguiu livre, e a resposta chega depois, por callback. E no log do servidor dá para ver que cada chamada rodou numa thread diferente, ao mesmo tempo.
 
-#### ⏱ 3:00 – 3:20 · Fluxo do servidor
-**FAÇA:** `fibonacci 8`
+#### ⏱ 3:00 – 3:25 · Streaming
+**FAÇA:** `table 7`
+**TELA:** depois, `server.py` linhas 24 a 28
 
-> Agora o fluxo. No *fibonacci 8* eu faço uma pergunta só, e o servidor vai mandando os termos um por um, conforme calcula. Ele não espera terminar tudo para responder.
+> Agora o streaming. No *table 7* eu faço uma pergunta só, e o servidor vai mandando a tabuada do 7 um resultado por vez: 7, 14, 21, até 70. No código do servidor, cada *yield* envia uma mensagem, tudo dentro da mesma chamada. O cliente não espera a lista inteira: mostra cada resultado assim que chega.
 
-#### ⏱ 3:20 – 3:35 · Fluxo do cliente
-**FAÇA:** `sum 1 2 3 4`
-
-> O contrário: no *sum* o cliente manda os números um a um, o servidor vai recebendo, e só no final devolve uma resposta: a soma, 10.
-
-#### ⏱ 3:35 – 3:55 · Fluxo nos dois sentidos
-**FAÇA:** `runningaverage 10 20 30`
-
-> E o bidirecional: a cada número que eu envio, o servidor já devolve a média parcial. Os dois lados falando ao mesmo tempo, na mesma conexão.
-
-#### ⏱ 3:55 – 4:10 · Servidor fora do ar
+#### ⏱ 3:25 – 3:45 · Servidor fora do ar
 **FAÇA:** Ctrl+C no terminal 1, depois `add 1 2` no terminal 2
 
 > Por último, vou derrubar o servidor e chamar de novo. Erro: indisponível. Isso mostra que o gRPC é comunicação transiente: se o outro lado não está no ar, a mensagem não fica guardada em lugar nenhum.
 
-#### ⏱ 4:10 – 4:45 · Fechamento
+#### ⏱ 3:45 – 4:20 · Fechamento
 
-> Resumindo: o gRPC dá transparência, porque a chamada remota parece local; tem um contrato forte, que gera código para várias linguagens; e é eficiente, com mensagens binárias e várias chamadas na mesma conexão. O ponto fraco é que cliente e servidor precisam estar ligados ao mesmo tempo. É aí que entram as filas de mensagens, que eu mostro nos outros vídeos.
-
-> **Dica:** rode um comando de stream por vez. Se disparar vários seguidos, as linhas se misturam na tela.
+> Resumindo: o gRPC dá transparência, porque a chamada remota parece local; tem um contrato forte, que gera código para várias linguagens; e é eficiente, com mensagens binárias e várias chamadas na mesma conexão. Além da chamada simples, ele permite streaming, como na tabuada, em que um lado manda várias mensagens numa mesma chamada. O ponto fraco é que cliente e servidor precisam estar ligados ao mesmo tempo, e é aí que entram as filas de mensagens, que eu mostro nos outros vídeos.
 
 ---
 
@@ -513,7 +505,7 @@ Interface web: `http://localhost:8080`.
   - Assíncrona: quem envia **segue a vida** e trata a resposta quando ela chegar. *(Callback do gRPC, publicar no RabbitMQ.)*
 - **Discreta × fluxo?**
   - Discreta: cada mensagem é completa sozinha. *(add, REST.)*
-  - Fluxo: várias mensagens relacionadas, em que a ordem importa. *(fibonacci/sum/runningaverage no gRPC, Kafka.)*
+  - Fluxo: várias mensagens relacionadas, em que a ordem importa. *(tabuada no gRPC, Kafka.)*
 - **Confiável × não confiável?**
   - Confiável: há garantia de que chega e chega inteiro.
   - Não confiável: sem garantia.

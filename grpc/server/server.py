@@ -21,6 +21,12 @@ class Calculator(calculator_pb2_grpc.CalculatorServicer):
         logger.info(f"[Server] - Resultado da subtração: {result}")
         return calculator_pb2.MathResponse(result=result)
 
+    def Table(self, request, context):
+        logger.info(f"[Server] - Recebendo solicitação de tabuada do {request.a}")
+        for i in range(1, 11):
+            time.sleep(0.5)
+            yield calculator_pb2.MathResponse(result=request.a * i)
+
 server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))
 calculator_pb2_grpc.add_CalculatorServicer_to_server(Calculator(), server)
 server.add_insecure_port('[::]:50051')

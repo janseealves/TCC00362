@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tarefas</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1, h2 { font-weight: 600; }
+  h2 { font-size: 1.05rem; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: .3rem; }
+  input, button { font: inherit; padding: .35rem .6rem; border: 1px solid #bbb; border-radius: 4px; background: #fff; }
+  button { cursor: pointer; }
+  button.on, button.primary { background: #2b5fab; border-color: #2b5fab; color: #fff; }
+  form { display: flex; gap: .5rem; margin: .5rem 0; }
+  form input { flex: 1; }
+  li { display: flex; align-items: center; gap: .6rem; padding: .4rem 0; border-bottom: 1px solid #eee; }
+  li span { flex: 1; }
+  ul { list-style: none; padding: 0; margin: .5rem 0; }
+  .log { font: 13px ui-monospace, monospace; border-left: 3px solid; padding: .3rem .6rem; margin: .5rem 0; background: #fafafa; }
+  .ok { border-color: #3a8a4f; } .erro { border-color: #b24040; }
+  .log div { white-space: pre-wrap; word-break: break-all; color: #555; }
+</style>
+</head>
+<body>
+<h1>Tarefas</h1>
+
+<form id="novo">
+  <input id="titulo" placeholder="Título">
+  <button class="primary">Criar</button>
+</form>
+
+<div id="filtros">
+  <button data-q="">Todas</button>
+  <button data-q="?concluida=true">Concluídas</button>
+  <button data-q="?concluida=false">Pendentes</button>
+</div>
+<ul id="lista"></ul>
+
+<form id="busca">
+  <input id="id" type="number" placeholder="id">
+  <button>Buscar</button>
+</form>
+<pre id="achada"></pre>
+
+<h2>Requisições</h2>
+<div id="painel"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let filtro = "";
+
+  async function req(method, path, body) {
+    const opts = { method };
+    if (body) { opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
+    const res = await fetch(path, opts);
+    const texto = await res.text();
+    const location = res.headers.get("Location");
+    const div = document.createElement("div");
+    div.className = "log " + (res.ok ? "ok" : "erro");
+    div.innerHTML = `<b>${method} ${path} → ${res.status}</b><div></div>`;
+    div.lastChild.textContent = texto + (location ? `\nLocation: ${location}` : "");
+    $("painel").prepend(div);
+    return texto ? JSON.parse(texto) : null;
+  }
+
+  async function carregar() {
+    const tarefas = await req("GET", "/tarefas" + filtro);
+    $("lista").innerHTML = "";
+    for (const t of tarefas) {
+      const li = document.createElement("li");
+      li.innerHTML = `<small>#${t.id}</small><span></span><label><input type="checkbox"> concluída</label><button>Apagar</button>`;
+      li.querySelector("span").textContent = t.titulo;
+      const check = li.querySelector("input");
+      check.checked = t.concluida;
+      check.onchange = async () => { await req("PUT", `/tarefas/${t.id}`, { titulo: t.titulo, concluida: check.checked }); carregar(); };
+      li.querySelector("button").onclick = async () => { await req("DELETE", `/tarefas/${t.id}`); carregar(); };
+      $("lista").append(li);
+    }
+  }
+
+  $("novo").onsubmit = async e => {
+    e.preventDefault();
+    const titulo = $("titulo").value;
+    await req("POST", "/tarefas", titulo ? { titulo } : {});
+    $("titulo").value = "";
+    carregar();
+  };
+
+  $("busca").onsubmit = async e => {
+    e.preventDefault();
+    $("achada").textContent = JSON.stringify(await req("GET", `/tarefas/${$("id").value}`));
+  };
+
+  document.querySelectorAll("#filtros button").forEach(b => b.onclick = () => {
+    filtro = b.dataset.q;
+    document.querySelectorAll("#filtros button").forEach(x => x.classList.toggle("on", x === b));
+    carregar();
+  });
+
+  document.querySelector("#filtros button").click();
+</script>
+</body>
+</html>

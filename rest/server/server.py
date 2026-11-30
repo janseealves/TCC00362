@@ -1,7 +1,9 @@
 import logging
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
@@ -24,6 +26,11 @@ async def log_requisicao(request: Request, call_next):
     response = await call_next(request)
     logger.info(f"[Server] - {request.method} {request.url.path} -> {response.status_code}")
     return response
+
+
+@app.get("/", include_in_schema=False)
+def pagina():
+    return FileResponse(Path(__file__).parent / "index.html")
 
 
 @app.get("/tarefas")

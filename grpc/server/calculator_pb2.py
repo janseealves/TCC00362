@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x10\x63\x61lculator.proto\x12\ncalculator\"#\n\x0bMathRequest\x12\t\n\x01\x61\x18\x01 \x01(\x01\x12\t\n\x01\x62\x18\x02 \x01(\x01\"\x1e\n\x0cMathResponse\x12\x0e\n\x06result\x18\x01 \x01(\x01\"\x17\n\x06Number\x12\r\n\x05value\x18\x01 \x01(\x01\"\x1d\n\x10\x46ibonacciRequest\x12\t\n\x01n\x18\x01 \x01(\x05\x32\xc1\x02\n\nCalculator\x12\x38\n\x03\x41\x64\x64\x12\x17.calculator.MathRequest\x1a\x18.calculator.MathResponse\x12=\n\x08Subtract\x12\x17.calculator.MathRequest\x1a\x18.calculator.MathResponse\x12?\n\tFibonacci\x12\x1c.calculator.FibonacciRequest\x1a\x12.calculator.Number0\x01\x12\x35\n\x03Sum\x12\x12.calculator.Number\x1a\x18.calculator.MathResponse(\x01\x12\x42\n\x0eRunningAverage\x12\x12.calculator.Number\x1a\x18.calculator.MathResponse(\x01\x30\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x10\x63\x61lculator.proto\x12\ncalculator\"#\n\x0bMathRequest\x12\t\n\x01\x61\x18\x01 \x01(\x01\x12\t\n\x01\x62\x18\x02 \x01(\x01\"\x1e\n\x0cMathResponse\x12\x0e\n\x06result\x18\x01 \x01(\x01\x32\x85\x01\n\nCalculator\x12\x38\n\x03\x41\x64\x64\x12\x17.calculator.MathRequest\x1a\x18.calculator.MathResponse\x12=\n\x08Subtract\x12\x17.calculator.MathRequest\x1a\x18.calculator.MathResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,10 +35,6 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_MATHREQUEST']._serialized_end=67
   _globals['_MATHRESPONSE']._serialized_start=69
   _globals['_MATHRESPONSE']._serialized_end=99
-  _globals['_NUMBER']._serialized_start=101
-  _globals['_NUMBER']._serialized_end=124
-  _globals['_FIBONACCIREQUEST']._serialized_start=126
-  _globals['_FIBONACCIREQUEST']._serialized_end=155
-  _globals['_CALCULATOR']._serialized_start=158
-  _globals['_CALCULATOR']._serialized_end=479
+  _globals['_CALCULATOR']._serialized_start=102
+  _globals['_CALCULATOR']._serialized_end=235
 # @@protoc_insertion_point(module_scope)

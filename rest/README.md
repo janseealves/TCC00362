@@ -1,17 +1,17 @@
 # REST - API de tarefas
 
-Servidor Python (FastAPI) + cliente Node (`fetch`). Recurso: `/tarefas`, guardado em memória.
+Servidor Python (FastAPI) que também serve uma página web simples para usar a API. Recurso: `/tarefas`, guardado em memória.
 
 ## Como rodar
 
 ```bash
-docker compose up --build server     # sobe o servidor em http://localhost:8000
-docker compose run --rm client       # roda o roteiro do cliente (8 passos)
-docker compose logs server           # log de cada requisição
+docker compose up --build     # sobe o servidor em http://localhost:8000
+docker compose logs server    # log de cada requisição
 docker compose down
 ```
 
-Documentação OpenAPI/Swagger gerada automaticamente: http://localhost:8000/docs
+- Página: http://localhost:8000 (o painel "Requisições" mostra cada chamada HTTP feita pela página)
+- Documentação OpenAPI/Swagger: http://localhost:8000/docs
 
 ## Exemplos com curl
 

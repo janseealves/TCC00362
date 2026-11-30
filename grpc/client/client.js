@@ -15,7 +15,7 @@ const client = new calculator.Calculator(address, grpc.credentials.createInsecur
 const methods = Object.keys(calculator.Calculator.service);
 
 console.log(`Conectado a ${address}. Métodos: ${methods.join(", ")}`);
-console.log("Uso: <método> <a> <b>   ex.: add 8 3   (Ctrl+D para sair)");
+console.log("Uso: <método> <a> <b>   ex.: add 8 3 | table 7   (Ctrl+D para sair)");
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: "calc> " });
 rl.prompt();
@@ -24,8 +24,22 @@ rl.on("line", (line) => {
   const [name, a, b] = line.trim().split(/\s+/);
   const method = methods.find((m) => m.toLowerCase() === name.toLowerCase());
 
+  if (name.toLowerCase() === "table" && !isNaN(a)) {
+    const call = client.Table({ a: Number(a) });
+    call.on("data", (res) => console.log(`[Client] - Recebido: ${res.result}`));
+    call.on("end", () => {
+      console.log(`[Client] - Tabuada de ${a} finalizada`);
+      if (!rl.closed) rl.prompt();
+    });
+    call.on("error", (err) => {
+      console.log(`[Client] - Erro: ${err.details}`);
+      if (!rl.closed) rl.prompt();
+    });
+    return rl.prompt();
+  }
+
   if (!method || isNaN(a) || isNaN(b)) {
-    if (name) console.log("Uso: <método> <a> <b>   ex.: add 8 3");
+    if (name) console.log("Uso: <método> <a> <b>   ex.: add 8 3 | table 7");
     return rl.prompt();
   }
 
